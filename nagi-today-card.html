@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>凪｜今日の一枚</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --abyss:#10162b;
+    --sea:#1a2340;
+    --sea-2:#232f52;
+    --pearl:#ece6da;
+    --pearl-dim:rgba(236,230,218,.60);
+    --moon:#e0c896;
+    --moon-soft:rgba(224,200,150,.16);
+    --tide:#6f86b8;
+    --line:rgba(236,230,218,.10);
+    --mincho:"Shippori Mincho",serif;
+    --maru:"Zen Maru Gothic",sans-serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--maru);
+    color:var(--pearl);
+    background:
+      radial-gradient(120% 80% at 50% -10%, #26305a 0%, var(--abyss) 55%, #0b1020 100%);
+    min-height:100dvh;
+    display:flex;
+    justify-content:center;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* faint drifting stars */
+  body::before{
+    content:"";
+    position:fixed; inset:0; pointer-events:none;
+    background-image:
+      radial-gradient(1px 1px at 20% 18%, rgba(236,230,218,.5), transparent),
+      radial-gradient(1px 1px at 68% 12%, rgba(236,230,218,.35), transparent),
+      radial-gradient(1px 1px at 82% 30%, rgba(236,230,218,.45), transparent),
+      radial-gradient(1px 1px at 12% 40%, rgba(236,230,218,.25), transparent),
+      radial-gradient(1px 1px at 44% 8%, rgba(236,230,218,.30), transparent);
+    opacity:.7;
+  }
+
+  .stage{
+    width:100%; max-width:430px;
+    padding:26px 22px 40px;
+    display:flex; flex-direction:column;
+    position:relative; z-index:1;
+  }
+
+  header{ text-align:center; margin-bottom:18px }
+  .brand{
+    font-family:var(--mincho);
+    font-weight:700;
+    font-size:30px;
+    letter-spacing:.30em;
+    text-indent:.30em;
+    color:var(--pearl);
+  }
+  .eyebrow{
+    margin-top:8px;
+    font-size:11px;
+    letter-spacing:.42em;
+    text-indent:.42em;
+    color:var(--moon);
+    font-weight:500;
+  }
+  .tagline{
+    margin-top:12px;
+    font-size:12.5px;
+    line-height:1.9;
+    color:var(--pearl-dim);
+  }
+
+  /* ---- water panel ---- */
+  .panel{
+    position:relative;
+    margin-top:8px;
+    border-radius:22px;
+    background:linear-gradient(180deg, var(--sea) 0%, #131b34 100%);
+    border:1px solid var(--line);
+    box-shadow:0 20px 60px -30px #000, inset 0 1px 0 rgba(236,230,218,.05);
+    overflow:hidden;
+    min-height:430px;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:34px 24px 30px;
+  }
+
+  /* the 凪 surface: ripple rings at the bottom */
+  .water{
+    position:absolute; left:0; right:0; bottom:0; height:150px;
+    pointer-events:none; opacity:.85;
+    -webkit-mask-image:linear-gradient(180deg, transparent, #000 55%);
+            mask-image:linear-gradient(180deg, transparent, #000 55%);
+  }
+  .wave{
+    position:absolute; left:50%; bottom:26px;
+    width:80px; height:80px; margin-left:-40px;
+    border-radius:50%;
+    border:1px solid rgba(111,134,184,.55);
+    transform:scale(.2); opacity:0;
+    animation:swell 6s ease-out infinite;
+  }
+  .wave:nth-child(2){ animation-delay:2s }
+  .wave:nth-child(3){ animation-delay:4s }
+  @keyframes swell{
+    0%{ transform:scale(.2); opacity:0 }
+    18%{ opacity:.5 }
+    100%{ transform:scale(3.4); opacity:0 }
+  }
+  /* on draw: one decisive ripple, then stillness */
+  .panel.settling .wave{ animation:none; opacity:0 }
+  .panel.settling .burst{
+    animation:burst 1.15s cubic-bezier(.15,.7,.2,1) forwards;
+  }
+  .burst{
+    position:absolute; left:50%; bottom:30px;
+    width:90px; height:90px; margin-left:-45px;
+    border-radius:50%;
+    border:1.5px solid rgba(224,200,150,.6);
+    transform:scale(.15); opacity:0;
+  }
+  @keyframes burst{
+    0%{ transform:scale(.15); opacity:0 }
+    22%{ opacity:.8 }
+    100%{ transform:scale(4.2); opacity:0 }
+  }
+
+  /* ---- card back (pre-draw) ---- */
+  .draw-view{ display:flex; flex-direction:column; align-items:center; gap:26px; z-index:2 }
+  .cardback{
+    width:126px; height:196px; border-radius:14px;
+    background:linear-gradient(160deg,#2a3660,#1a2444);
+    border:1px solid rgba(224,200,150,.28);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 14px 34px -18px #000, inset 0 0 22px rgba(224,200,150,.06);
+    animation:bob 5s ease-in-out infinite;
+  }
+  @keyframes bob{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .cardback svg{ width:70px; height:70px }
+  .draw-hint{ font-size:12.5px; color:var(--pearl-dim); letter-spacing:.06em }
+
+  .btn{
+    font-family:var(--maru); font-weight:700;
+    font-size:15px; letter-spacing:.14em; text-indent:.14em;
+    color:#1a2340;
+    background:linear-gradient(180deg,#f0dcae,var(--moon));
+    border:none; border-radius:999px;
+    padding:15px 40px; cursor:pointer;
+    box-shadow:0 12px 26px -12px rgba(224,200,150,.7);
+    transition:transform .15s ease, box-shadow .2s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); box-shadow:0 16px 30px -12px rgba(224,200,150,.8) }
+  .btn:active{ transform:translateY(0) }
+  .btn:focus-visible{ outline:2px solid var(--pearl); outline-offset:3px }
+
+  /* ---- result (post-draw) ---- */
+  .result-view{ display:none; flex-direction:column; align-items:center; text-align:center; z-index:2; width:100% }
+  .panel.revealed .draw-view{ display:none }
+  .panel.revealed .result-view{ display:flex; animation:rise .8s ease both }
+  @keyframes rise{ from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)} }
+
+  .card-emblem{
+    width:64px; height:64px; margin-bottom:14px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:50%;
+    border:1px solid rgba(224,200,150,.35);
+    background:var(--moon-soft);
+  }
+  .card-emblem svg{ width:34px; height:34px }
+  .card-no{
+    font-family:var(--mincho); font-size:11px; letter-spacing:.4em;
+    text-indent:.4em; color:var(--tide); margin-bottom:6px;
+  }
+  .card-name{
+    font-family:var(--mincho); font-weight:700;
+    font-size:27px; letter-spacing:.08em; color:var(--pearl);
+    line-height:1.4;
+  }
+  .keyword{
+    margin-top:12px; display:inline-block;
+    font-size:11px; letter-spacing:.24em; text-indent:.24em;
+    color:var(--moon);
+    border:1px solid rgba(224,200,150,.35);
+    border-radius:999px; padding:5px 15px;
+  }
+  .message{
+    margin-top:20px; font-size:14.5px; line-height:2.15;
+    color:var(--pearl); max-width:300px;
+  }
+
+  .hook{
+    margin-top:24px; padding-top:20px;
+    border-top:1px solid var(--line);
+    font-size:12px; line-height:2; color:var(--pearl-dim);
+    max-width:300px;
+  }
+  .cta{
+    display:inline-block; margin-top:18px;
+    font-family:var(--maru); font-weight:700;
+    font-size:13.5px; letter-spacing:.12em; text-indent:.12em;
+    color:var(--moon); text-decoration:none;
+    border:1px solid var(--moon); border-radius:999px;
+    padding:12px 30px;
+    transition:background .2s ease,color .2s ease;
+  }
+  .cta:hover{ background:var(--moon); color:#1a2340 }
+  .again{
+    margin-top:18px; background:none; border:none; cursor:pointer;
+    font-family:var(--maru); font-size:12.5px; color:var(--pearl-dim);
+    letter-spacing:.08em; text-decoration:underline; text-underline-offset:3px;
+  }
+  .again:hover{ color:var(--pearl) }
+  .again:focus-visible{ outline:2px solid var(--pearl); outline-offset:3px; border-radius:4px }
+
+  .foot{
+    margin-top:22px; text-align:center;
+    font-family:var(--mincho); font-size:11px; letter-spacing:.3em;
+    text-indent:.3em; color:var(--tide);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <header>
+      <div class="brand">凪</div>
+      <div class="eyebrow">今日の一枚</div>
+      <p class="tagline">恋愛で不安になりやすいあなたへ。<br>タロットと男目線で、今日の心を凪がせて。</p>
+    </header>
+
+    <section class="panel" id="panel" aria-live="polite">
+      <div class="water" aria-hidden="true">
+        <span class="wave"></span><span class="wave"></span><span class="wave"></span>
+        <span class="burst"></span>
+      </div>
+
+      <!-- pre-draw -->
+      <div class="draw-view" id="drawView">
+        <div class="cardback" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none">
+            <path d="M62 20a34 34 0 1 0 0 60 27 27 0 1 1 0-60z" fill="#e0c896" opacity=".9"/>
+            <circle cx="30" cy="30" r="1.6" fill="#e0c896"/>
+            <circle cx="72" cy="66" r="1.4" fill="#e0c896"/>
+            <path d="M18 84c8-6 16-6 24 0s16 6 24 0 16-6 16 0" stroke="#6f86b8" stroke-width="1.4" opacity=".7"/>
+          </svg>
+        </div>
+        <p class="draw-hint">深呼吸して、そっとタップ</p>
+        <button class="btn" id="drawBtn">今日の一枚を引く</button>
+      </div>
+
+      <!-- post-draw -->
+      <div class="result-view" id="resultView">
+        <div class="card-emblem" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none">
+            <path d="M62 20a34 34 0 1 0 0 60 27 27 0 1 1 0-60z" fill="#e0c896"/>
+          </svg>
+        </div>
+        <div class="card-no" id="cardNo"></div>
+        <h2 class="card-name" id="cardName"></h2>
+        <span class="keyword" id="keyword"></span>
+        <p class="message" id="message"></p>
+
+        <div class="hook">
+          ただ、これは“今日の全体運”みたいなもの。<br>
+          「彼が今どう思ってるか」みたいな、あなただけの答えは、<br>
+          一対一でちゃんと引かないと視えないんだ。<br>
+          気になったら、いつでも声かけてね。
+        </div>
+        <!-- ↓ href を自分の公式LINE URL（例: https://lin.ee/XXXX）に差し替え -->
+        <a class="cta" id="cta" href="#" >個別鑑定を頼む</a>
+        <button class="again" id="againBtn">もう一度引く</button>
+      </div>
+    </section>
+
+    <div class="foot">なぎ ／ 心が凪ぐ場所</div>
+  </main>
+
+<script>
+  // ===== 全22枚（大アルカナ・正位置のみ・すべて優しく着地）=====
+  const CARDS = [
+    { no:"0",  name:"愚者",         key:"始まり・素直",     msg:"考えすぎないで、の日。<br>男はシンプルな子を可愛いと思う瞬間がある。<br>今日は難しく考えず、素直な自分でいるくらいがちょうどいいよ。" },
+    { no:"I",  name:"魔術師",       key:"始動・伝わる",     msg:"あなたの言葉、今日はちゃんと届く日。<br>送るか迷ってるLINE、今日なら重くならずに伝わる。<br>素直に一歩、出してみて。" },
+    { no:"II", name:"女教皇",       key:"直感・待つ強さ",   msg:"焦らず、今日は“待てる女”でいられる日。<br>追いかけない余裕が、男には一番魅力的に映る。<br>あなたの勘、たぶん当たってるよ。" },
+    { no:"III",name:"女帝",         key:"愛される・満ちる", msg:"今日のあなたは、そばにいるだけで安心をあげられる人。<br>無理に頑張らなくて大丈夫。<br>ゆったり構えてるあなたに、男は惹かれるんだ。" },
+    { no:"IV", name:"皇帝",         key:"安定・頼れる",     msg:"相手の“守りたい”が動く日。<br>甘えが苦手でも、今日は少し頼ってみて。<br>頼られると、男は逃げるどころか嬉しいんだよ。" },
+    { no:"V",  name:"教皇",         key:"誠実・信頼",       msg:"派手さより誠実さが効く日。<br>駆け引きより、まっすぐな一言。<br>今日のあなたの真面目さは、ちゃんと信頼に変わるよ。" },
+    { no:"VI", name:"恋人",         key:"相思・ときめき",   msg:"心が通う予感の日。<br>「どう思われてるかな」って不安、今日は脇に置いていい。<br>あなたが思うより、ちゃんと想われてるから。" },
+    { no:"VII",name:"戦車",         key:"前進・勇気",       msg:"迷ってた一歩を、今日は出していい日。<br>追いLINEじゃなく、素直な“会いたい”なら大丈夫。<br>前に進む勇気を、男はちゃんと見てるよ。" },
+    { no:"VIII",name:"力",          key:"優しい強さ・包容", msg:"今日は、怒りたい気持ちをそっと飲み込めるあなたが強い。<br>責めるより、笑って許せる余裕。<br>その優しさに、男は敵わないんだ。" },
+    { no:"IX", name:"隠者",         key:"一人時間・整える", msg:"今日はひとりの時間が味方する日。<br>無理に連絡しなくていい。<br>少し離れるあなたに、相手が“寂しいな”って気づく頃だよ。" },
+    { no:"X",  name:"運命の輪",     key:"流れ・タイミング", msg:"流れが変わる予感の日。<br>今うまくいってなくても、それは“今だけ”。<br>タイミングは巡るから、焦らず身を任せてて大丈夫。" },
+    { no:"XI", name:"正義",         key:"誠実・フェア",     msg:"今日は正直でいることが吉。<br>溜め込んでたモヤモヤ、責めずに素直に伝えていい。<br>ちゃんと向き合う姿勢は、必ず伝わるよ。" },
+    { no:"XII",name:"吊るされた男", key:"待ち・視点を変える",msg:"今日は動くより、待つ日。<br>見方を変えれば、彼の沈黙は“冷めた”じゃなく“考え中”かも。<br>焦らないあなたが、結局いちばん強い。" },
+    { no:"XIII",name:"死神",        key:"手放し・切り替え", msg:"終わりに見えて、実は始まりの日。<br>合わないものを手放すと、心が軽くなる。<br>区切りをつけたあなたに、新しい縁が近づいてるよ。" },
+    { no:"XIV",name:"節制",         key:"バランス・穏やか", msg:"今日は“ちょうどいい距離”が取れる日。<br>追いすぎず、引きすぎず。<br>焦って送りたいそのLINE、明日でも逃げない。ひと呼吸、置いてみて。" },
+    { no:"XV", name:"悪魔",         key:"執着に気づく",     msg:"「気になって仕方ない」気持ち、今日はそっと客観視できる日。<br>依存じゃなくて、大切にしたいだけ。<br>自分を責めないで、少し肩の力を抜こう。" },
+    { no:"XVI",name:"塔",           key:"崩れて整う",       msg:"予想外のことがあっても、今日は大丈夫。<br>崩れるのは、いらないものが落ちるだけ。<br>そのあとに残るのは、本当に必要な縁だけだよ。" },
+    { no:"XVII",name:"星",          key:"希望・癒し",       msg:"今日は、ちゃんと希望を持っていい日。<br>しんどかった分、これから報われる。<br>あなたの願い、静かに叶う方へ動き始めてるよ。" },
+    { no:"XVIII",name:"月",         key:"不安・そのままで", msg:"なんとなく不安な日は、無理に消さなくていい。<br>その不安は、優しいから感じるもの。<br>今日はひとりで抱えず、そっと俺に預けてね。" },
+    { no:"XIX",name:"太陽",         key:"素直・よろこび",   msg:"今日は笑顔がぜんぶうまくいかせる日。<br>難しく考えず、楽しむあなたがいちばん可愛い。<br>その明るさに、相手も自然とつられるよ。" },
+    { no:"XX", name:"審判",         key:"復活・再会",       msg:"止まってた関係が、また動き出す予感。<br>連絡が来る、思い出す、そんなタイミング。<br>過ぎたことを許せたあなたに、ちゃんと返ってくるよ。" },
+    { no:"XXI",name:"世界",         key:"完成・満たされ",   msg:"今日は、あなた自身がもう満たされてる日。<br>誰かに埋めてもらうんじゃなく、あなたはもう十分素敵。<br>その余裕こそ、男が一番惹かれるところだよ。" },
+  ];
+
+  const panel   = document.getElementById('panel');
+  const drawBtn = document.getElementById('drawBtn');
+  const againBtn= document.getElementById('againBtn');
+  const cardNo  = document.getElementById('cardNo');
+  const cardName= document.getElementById('cardName');
+  const keyword = document.getElementById('keyword');
+  const message = document.getElementById('message');
+
+  let last = -1;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function pick(){
+    let i;
+    do { i = Math.floor(Math.random()*CARDS.length); }
+    while (i === last && CARDS.length > 1);
+    last = i;
+    return CARDS[i];
+  }
+
+  function reveal(c){
+    cardNo.textContent   = c.no;
+    cardName.textContent = c.name;
+    keyword.textContent  = c.key;
+    message.innerHTML    = c.msg;
+    panel.classList.add('revealed');
+  }
+
+  function draw(){
+    const c = pick();
+    if (reduce){ reveal(c); return; }
+    // 波が一度立って、凪いでいく → その後カードが浮かび上がる
+    panel.classList.add('settling');
+    drawBtn.disabled = true;
+    setTimeout(()=>{
+      panel.classList.remove('settling');
+      reveal(c);
+      drawBtn.disabled = false;
+    }, 1050);
+  }
+
+  function reset(){
+    panel.classList.remove('revealed');
+  }
+
+  drawBtn.addEventListener('click', draw);
+  againBtn.addEventListener('click', reset);
+</script>
+</body>
+</html>
